@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "@/shared/api/client";
 import { useSettings, useSettingsMutation } from "@/shared/api/queries";
 import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
@@ -14,6 +15,14 @@ export function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const value = vaultPath ?? settings.data?.vaultPath ?? "";
   const theme = normalizeTheme(settings.data?.theme);
+  const [version, setVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    void api
+      .appVersion()
+      .then(setVersion)
+      .catch(() => setVersion(null));
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
@@ -22,6 +31,7 @@ export function SettingsPage() {
         <p className="text-muted text-xs">
           The vault is a folder of Markdown files you can open in any editor.
         </p>
+        <p className="text-muted mt-1 text-xs">Version {version ?? "unknown"}</p>
       </header>
       <form
         className="max-w-xl space-y-4 overflow-auto p-5"

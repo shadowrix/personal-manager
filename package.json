@@ -1,15 +1,18 @@
 {
-  "name": "task-tracker",
+  "name": "personal-manager",
+  "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.9.0",
   "scripts": {
     "dev": "pnpm --filter desktop tauri dev",
-    "build": "pnpm --filter desktop build && cargo build -p taskctl --release && pnpm --filter desktop tauri build",
+    "build": "bash scripts/build-release.sh",
     "lint": "pnpm --filter desktop lint && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings",
     "test": "cargo test --workspace && pnpm --filter desktop test",
     "typecheck": "pnpm --filter desktop typecheck",
     "desktop:dev": "pnpm --filter desktop tauri dev",
-    "desktop:build": "pnpm --filter desktop tauri build",
-    "cli:build": "cargo build -p taskctl --release"
+    "desktop:build": "pnpm --filter desktop tauri build --no-bundle",
+    "cli:build": "cargo build -p taskctl --release --locked",
+    "package:arch": "bash scripts/package-arch.sh",
+    "package:verify": "bash scripts/verify-package.sh"
   }
 }

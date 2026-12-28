@@ -1,0 +1,76 @@
+# Maintainer: Personal Manager contributors
+# Binaries are produced by scripts/build-release.sh before makepkg runs.
+
+pkgname=personal-manager
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Local-first personal task and time tracker"
+arch=('x86_64')
+url="https://github.com/shadowrix/personal-manager"
+license=('MIT')
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'librsvg'
+  'hicolor-icon-theme'
+)
+optdepends=(
+  'waybar: status bar integration through taskctl'
+  'hyprland: example window manager bindings'
+)
+options=('!debug' '!strip')
+source=()
+sha256sums=()
+
+_repo_root() {
+  if [[ -n "${REPO_ROOT:-}" ]]; then
+    printf '%s\n' "$REPO_ROOT"
+    return
+  fi
+  cd "$startdir/../.." && pwd
+}
+
+package() {
+  local root
+  root="$(_repo_root)"
+  local desktop_bin="$startdir/prebuilt/task-tracker"
+  local cli_bin="$startdir/prebuilt/taskctl"
+
+  if [[ ! -x "$desktop_bin" || ! -x "$cli_bin" ]]; then
+    echo "Release binaries are missing. Run scripts/build-release.sh first." >&2
+    return 1
+  fi
+
+  install -Dm755 "$desktop_bin" "$pkgdir/usr/bin/task-tracker"
+  ln -s task-tracker "$pkgdir/usr/bin/personal-manager"
+  install -Dm755 "$cli_bin" "$pkgdir/usr/bin/taskctl"
+  install -Dm755 "$root/scripts/install.sh" "$pkgdir/usr/bin/personal-manager-update"
+
+  install -Dm644 "$root/packaging/arch/personal-manager.desktop" \
+    "$pkgdir/usr/share/applications/personal-manager.desktop"
+
+  install -Dm644 "$root/apps/desktop/src-tauri/icons/32x32.png" \
+    "$pkgdir/usr/share/icons/hicolor/32x32/apps/personal-manager.png"
+  install -Dm644 "$root/apps/desktop/src-tauri/icons/64x64.png" \
+    "$pkgdir/usr/share/icons/hicolor/64x64/apps/personal-manager.png"
+  install -Dm644 "$root/apps/desktop/src-tauri/icons/128x128.png" \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/personal-manager.png"
+  install -Dm644 "$root/apps/desktop/src-tauri/icons/128x128@2x.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/personal-manager.png"
+  install -Dm644 "$root/apps/desktop/src-tauri/icons/icon.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/personal-manager.png"
+
+  # Keep the existing window class icon name available to launchers and compositors.
+  for size in 32x32 64x64 128x128 256x256 512x512; do
+    ln -s personal-manager.png "$pkgdir/usr/share/icons/hicolor/$size/apps/task-tracker.png"
+  done
+
+  install -Dm644 "$root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$root/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 "$root/integrations/waybar/config.jsonc" \
+    "$pkgdir/usr/share/doc/$pkgname/examples/waybar/config.jsonc"
+  install -Dm644 "$root/integrations/waybar/style.css" \
+    "$pkgdir/usr/share/doc/$pkgname/examples/waybar/style.css"
+  install -Dm644 "$root/integrations/hyprland/hyprland.conf" \
+    "$pkgdir/usr/share/doc/$pkgname/examples/hyprland/hyprland.conf"
+}

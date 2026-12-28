@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BIN_DIR="${HOME}/.local/bin"
-APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/128x128/apps"
+if pacman -Q personal-manager >/dev/null 2>&1; then
+  echo "Removing the personal-manager package. User data is preserved."
+  sudo pacman -R personal-manager
+else
+  echo "personal-manager is not installed as a system package."
+fi
 
-rm -f "$BIN_DIR/task-tracker" "$BIN_DIR/taskctl"
-rm -f "$APP_DIR/task-tracker.desktop"
-rm -f "$ICON_DIR/task-tracker.png"
-
-echo "Removed Task Tracker binaries and desktop entry."
-echo "User data was preserved in ${XDG_DATA_HOME:-$HOME/.local/share}/task-tracker"
+echo "Markdown vault data was left in place."
+echo "Default location: ${HOME}/Documents/TaskTracker"
+echo "Configured location: ${XDG_CONFIG_HOME:-$HOME/.config}/task-tracker/config.json"

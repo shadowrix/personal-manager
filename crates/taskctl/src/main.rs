@@ -8,7 +8,11 @@ use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use tracker_core::{format_hms, local_today, Tracker};
 
 #[derive(Parser)]
-#[command(name = "taskctl", about = "Control the local Task Tracker timer")]
+#[command(
+    name = "taskctl",
+    version,
+    about = "Control the local Task Tracker timer"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,

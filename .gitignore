@@ -30,3 +30,12 @@ coverage/
 *.db
 *.db-wal
 *.db-shm
+
+# Release packages
+dist-release/
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/prebuilt/
+packaging/arch/*.pkg.tar.*
+*.pkg.tar.zst
+SHA256SUMS

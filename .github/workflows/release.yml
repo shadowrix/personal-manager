@@ -1,0 +1,163 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Validate release tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid release tag: $TAG"
+            echo "Expected a stable semantic version such as v1.0.0."
+            exit 1
+          fi
+
+      - name: Install git for checkout
+        run: pacman -Syu --noconfirm git
+
+      - uses: actions/checkout@v4
+
+      - name: Prepare Arch build environment
+        run: bash scripts/ci-setup-arch.sh
+
+      - name: Validate tag with project script
+        run: bash scripts/validate-version.sh "${{ github.ref_name }}"
+
+      - name: Cache pnpm and Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            /home/builder/.cargo/registry
+            /home/builder/.cargo/git
+            /home/builder/.local/share/pnpm/store
+            /home/builder/.cache/pnpm
+          key: release-validate-${{ hashFiles('pnpm-lock.yaml', 'Cargo.lock') }}
+          restore-keys: |
+            release-validate-
+
+      - name: Restore builder ownership
+        run: chown -R builder:builder /home/builder "$GITHUB_WORKSPACE"
+
+      - name: Run quality checks
+        run: bash scripts/ci-as-builder.sh scripts/quality-checks.sh
+
+  build:
+    name: Build and package
+    needs: validate
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install git for checkout
+        run: pacman -Syu --noconfirm git
+
+      - uses: actions/checkout@v4
+
+      - name: Prepare Arch build environment
+        run: bash scripts/ci-setup-arch.sh
+
+      - name: Cache pnpm and Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            /home/builder/.cargo/registry
+            /home/builder/.cargo/git
+            /home/builder/.local/share/pnpm/store
+            /home/builder/.cache/pnpm
+          key: release-build-${{ hashFiles('pnpm-lock.yaml', 'Cargo.lock') }}
+          restore-keys: |
+            release-build-
+            release-validate-
+
+      - name: Restore builder ownership
+        run: chown -R builder:builder /home/builder "$GITHUB_WORKSPACE"
+
+      - name: Prepare version from tag
+        run: bash scripts/ci-as-builder.sh scripts/prepare-version.sh "${{ github.ref_name }}"
+
+      - name: Build production binaries
+        run: bash scripts/ci-as-builder.sh scripts/build-release.sh
+
+      - name: Build Arch package
+        run: bash scripts/ci-as-builder.sh scripts/package-arch.sh
+
+      - name: Upload release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist-release/
+          if-no-files-found: error
+
+  verify:
+    name: Verify
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install git for checkout
+        run: pacman -Syu --noconfirm git
+
+      - uses: actions/checkout@v4
+
+      - name: Prepare clean Arch environment
+        run: bash scripts/ci-setup-arch.sh
+
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: dist-release
+
+      - name: Prepare version from tag
+        run: bash scripts/ci-as-builder.sh scripts/prepare-version.sh "${{ github.ref_name }}"
+
+      - name: Inspect and verify package
+        run: bash scripts/verify-package.sh
+
+      - name: Install package in disposable environment
+        run: PERSONAL_MANAGER_ALLOW_INSTALL_TEST=1 bash scripts/smoke-install.sh
+
+  publish:
+    name: Publish
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: dist-release
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: bash scripts/publish-release.sh

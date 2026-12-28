@@ -273,3 +273,8 @@ pub fn vault_revision(state: State<AppState>) -> Result<u64, String> {
 pub fn local_today() -> String {
     tracker_core::local_today()
 }
+
+#[tauri::command]
+pub fn app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}

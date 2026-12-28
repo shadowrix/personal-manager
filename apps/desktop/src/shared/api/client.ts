@@ -66,4 +66,5 @@ export const api = {
     }),
   invalidFiles: () => invoke<string[]>("invalid_files"),
   localToday: () => invoke<string>("local_today"),
+  appVersion: () => invoke<string>("app_version"),
 };

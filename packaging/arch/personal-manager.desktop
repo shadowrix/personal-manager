@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Personal Manager
+GenericName=Task Tracker
+Comment=Local-first daily tasks and time tracking
+Exec=personal-manager
+Icon=personal-manager
+Terminal=false
+Categories=Utility;
+Keywords=task;timer;tracker;productivity;
+StartupNotify=true
+StartupWMClass=task-tracker

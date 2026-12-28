@@ -75,6 +75,7 @@ pub fn run() {
             commands::invalid_files,
             commands::vault_revision,
             commands::local_today,
+            commands::app_version,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
