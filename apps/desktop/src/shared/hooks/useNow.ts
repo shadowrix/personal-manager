@@ -1,0 +1,13 @@
+import { useEffect, useState } from "react";
+
+export function useNow(enabled: boolean, intervalMs = 250): number {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!enabled) return;
+    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [enabled, intervalMs]);
+
+  return now;
+}

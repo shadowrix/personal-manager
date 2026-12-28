@@ -1,0 +1,25 @@
+[package]
+name = "task-tracker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Task Tracker desktop application"
+
+[lib]
+name = "task_tracker_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2.13.1", features = [] }
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-single-instance = "2.5.5"
+tracker-core.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+glib = "0.21"

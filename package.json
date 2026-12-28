@@ -1,0 +1,15 @@
+{
+  "name": "task-tracker",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "dev": "pnpm --filter desktop tauri dev",
+    "build": "pnpm --filter desktop build && cargo build -p taskctl --release && pnpm --filter desktop tauri build",
+    "lint": "pnpm --filter desktop lint && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings",
+    "test": "cargo test --workspace && pnpm --filter desktop test",
+    "typecheck": "pnpm --filter desktop typecheck",
+    "desktop:dev": "pnpm --filter desktop tauri dev",
+    "desktop:build": "pnpm --filter desktop tauri build",
+    "cli:build": "cargo build -p taskctl --release"
+  }
+}

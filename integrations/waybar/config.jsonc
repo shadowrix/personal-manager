@@ -1,0 +1,15 @@
+{
+  "custom/task-tracker": {
+    "exec": "taskctl waybar --watch",
+    "return-type": "json",
+    "on-click": "task-tracker",
+    "on-click-right": "taskctl toggle",
+    "on-click-middle": "taskctl stop",
+    "on-scroll-up": "taskctl prev",
+    "on-scroll-down": "taskctl next",
+    "exec-on-event": false,
+    "restart-interval": 2,
+    "escape": true,
+    "tooltip": true
+  }
+}

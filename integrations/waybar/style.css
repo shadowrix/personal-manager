@@ -1,0 +1,27 @@
+#custom-task-tracker {
+  padding: 0 10px;
+  margin: 0 4px;
+  border-radius: 8px;
+  color: #f3f4f6;
+  background: #1b1d21;
+}
+
+#custom-task-tracker.idle {
+  color: #9298a4;
+}
+
+#custom-task-tracker.running {
+  color: #8b9cf7;
+}
+
+#custom-task-tracker.paused {
+  color: #e6b566;
+}
+
+#custom-task-tracker.overtime {
+  color: #f08080;
+}
+
+#custom-task-tracker.completed {
+  color: #69d6a0;
+}

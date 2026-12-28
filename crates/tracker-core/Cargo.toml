@@ -1,0 +1,20 @@
+[package]
+name = "tracker-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared business logic for the local task and time tracker"
+
+[dependencies]
+chrono.workspace = true
+fs4.workspace = true
+pulldown-cmark.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile = "3.27.0"
+serde_json.workspace = true
