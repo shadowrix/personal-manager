@@ -146,7 +146,7 @@ function FilterChip({
       onClick={onClick}
       className={cn(
         "rounded-full px-2 py-0.5 text-[11px]",
-        active ? "bg-accent text-[#101113]" : "bg-hover text-muted",
+        active ? "bg-accent text-background" : "bg-hover text-muted",
       )}
     >
       {label}

@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useAnalytics, useTasks } from "@/shared/api/queries";
+import { useAnalytics, useDefinitions } from "@/shared/api/queries";
 import { TaskIcon } from "@/shared/components/TaskIcon";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -37,7 +37,7 @@ export function AnalyticsPage() {
   const [from, setFrom] = useState(shiftIsoDate(todayIso(), -6));
   const [to, setTo] = useState(todayIso());
   const [taskId, setTaskId] = useState<string | undefined>();
-  const todayTasks = useTasks(todayIso());
+  const definitions = useDefinitions();
   const report = useAnalytics(
     range,
     range === "custom" ? from : undefined,
@@ -130,16 +130,18 @@ export function AnalyticsPage() {
           </div>
         ) : null}
         <select
-          className="border-border bg-card h-8 rounded-[10px] border px-2"
+          className="border-border bg-card text-foreground h-8 rounded-[10px] border px-2"
           value={taskId ?? ""}
           onChange={(event) => setTaskId(event.target.value || undefined)}
         >
           <option value="">All tasks</option>
-          {(todayTasks.data ?? []).map((task) => (
-            <option key={task.id} value={task.id}>
-              {task.title}
-            </option>
-          ))}
+          {(definitions.data ?? [])
+            .filter((task) => !task.archived)
+            .map((task) => (
+              <option key={task.id} value={task.id}>
+                {task.title}
+              </option>
+            ))}
         </select>
       </header>
       <div className="flex-1 space-y-4 overflow-auto p-5">
@@ -195,7 +197,8 @@ export function AnalyticsPage() {
                         key={name}
                         dataKey={name}
                         stackId="time"
-                        fill={colors.get(name) ?? "#8B9CF7"}
+                        fill={colors.get(name) ?? "var(--accent)"}
+                        isAnimationActive={false}
                       />
                     ))}
                   </BarChart>
@@ -215,6 +218,7 @@ export function AnalyticsPage() {
                         nameKey="title"
                         innerRadius={48}
                         outerRadius={78}
+                        isAnimationActive={false}
                       >
                         {data.tasks.map((task) => (
                           <Cell key={task.taskId} fill={task.color} />
@@ -245,8 +249,8 @@ export function AnalyticsPage() {
                       <Tooltip
                         contentStyle={{ background: "#1B1D21", border: "1px solid #2B2E34" }}
                       />
-                      <Bar dataKey="planned" fill="#2B2E34" />
-                      <Bar dataKey="tracked" fill="#8B9CF7" />
+                      <Bar dataKey="planned" fill="var(--border)" isAnimationActive={false} />
+                      <Bar dataKey="tracked" fill="var(--accent)" isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

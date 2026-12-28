@@ -68,7 +68,7 @@ export function TaskRow({
       className={cn(
         "group flex items-center gap-3 rounded-[10px] border px-3 py-2 transition-colors duration-150",
         selected ? "border-accent/40 bg-hover" : "hover:bg-hover border-transparent",
-        running && "border-accent/50 bg-[#1d2030]",
+        running && "border-accent/50 bg-accent/10",
         (completed || skipped) && "opacity-60",
       )}
     >

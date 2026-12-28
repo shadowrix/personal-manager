@@ -20,6 +20,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --background: #101113;
   --sidebar: #151619;
   --card: #1b1d21;
@@ -31,6 +32,22 @@
   --success: #69d6a0;
   --warning: #e6b566;
   --danger: #f08080;
+}
+
+:root[data-theme="purple"] {
+  --accent: #c4a1ff;
+}
+
+:root[data-theme="green"] {
+  --accent: #69d6a0;
+}
+
+:root[data-theme="red"] {
+  --accent: #f08080;
+}
+
+:root[data-theme="blue"] {
+  --accent: #8b9cf7;
 }
 
 * {
@@ -55,8 +72,15 @@ body {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
+}
+
+select,
+option {
+  background: var(--card);
+  color: var(--foreground);
 }
 
 .tabular {
@@ -70,7 +94,7 @@ textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b2e34;
+  background: var(--border);
   border-radius: 999px;
 }
 

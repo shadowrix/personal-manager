@@ -12,9 +12,16 @@ import { TodayPage } from "@/features/tasks/TodayPage";
 import { RecoveryDialog } from "@/features/timer/RecoveryDialog";
 import { TimeEntriesDialog } from "@/features/timer/TimeEntriesDialog";
 import { api } from "@/shared/api/client";
-import { useRecovery, useTimer, useTimerMutations, useTodayTracked } from "@/shared/api/queries";
+import {
+  useRecovery,
+  useSettings,
+  useTimer,
+  useTimerMutations,
+  useTodayTracked,
+} from "@/shared/api/queries";
 import { useExternalSync } from "@/shared/hooks/useExternalSync";
 import { useShortcuts } from "@/shared/hooks/useShortcuts";
+import { applyTheme } from "@/shared/lib/theme";
 import { todayIso } from "@/shared/lib/time";
 
 const queryClient = new QueryClient({
@@ -56,7 +63,12 @@ function Shell() {
   const todayTracked = useTodayTracked();
   const timer = useTimer();
   const recovery = useRecovery();
+  const settings = useSettings();
   const timerMutations = useTimerMutations();
+
+  useEffect(() => {
+    applyTheme(settings.data?.theme);
+  }, [settings.data?.theme]);
 
   useEffect(() => {
     if (selectedDate) return;

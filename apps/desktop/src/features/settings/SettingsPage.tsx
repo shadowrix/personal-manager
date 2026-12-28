@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useSettings, useSettingsMutation } from "@/shared/api/queries";
 import { Button } from "@/shared/components/ui/button";
+import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import { applyTheme, normalizeTheme, THEMES } from "@/shared/lib/theme";
+import { cn } from "@/shared/lib/utils";
 
 export function SettingsPage() {
   const settings = useSettings();
@@ -10,6 +13,7 @@ export function SettingsPage() {
   const [vaultPath, setVaultPath] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const value = vaultPath ?? settings.data?.vaultPath ?? "";
+  const theme = normalizeTheme(settings.data?.theme);
 
   return (
     <div className="flex h-full flex-col">
@@ -20,7 +24,7 @@ export function SettingsPage() {
         </p>
       </header>
       <form
-        className="max-w-xl space-y-4 p-5"
+        className="max-w-xl space-y-4 overflow-auto p-5"
         onSubmit={(event) => {
           event.preventDefault();
           setError(null);
@@ -29,6 +33,28 @@ export function SettingsPage() {
             .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
         }}
       >
+        <div className="space-y-2">
+          <Label>Theme</Label>
+          <div className="flex flex-wrap gap-2">
+            {THEMES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  applyTheme(item.id);
+                  void mutation.mutateAsync({ theme: item.id, accentColor: item.accent });
+                }}
+                className={cn(
+                  "border-border bg-card flex items-center gap-2 rounded-[10px] border px-3 py-2 text-sm",
+                  theme === item.id && "border-accent ring-accent/50 ring-1",
+                )}
+              >
+                <span className="h-3.5 w-3.5 rounded-full" style={{ background: item.accent }} />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="space-y-1">
           <Label htmlFor="vault-path">Vault location</Label>
           <Input
@@ -39,21 +65,19 @@ export function SettingsPage() {
           <p className="text-muted text-xs">Default is ~/Documents/TaskTracker.</p>
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={settings.data?.notificationsEnabled ?? true}
-            onChange={(event) =>
-              void mutation.mutateAsync({ notificationsEnabled: event.target.checked })
+            onCheckedChange={(checked) =>
+              void mutation.mutateAsync({ notificationsEnabled: checked === true })
             }
           />
           Desktop notifications
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={settings.data?.waybarNerdFont ?? true}
-            onChange={(event) =>
-              void mutation.mutateAsync({ waybarNerdFont: event.target.checked })
+            onCheckedChange={(checked) =>
+              void mutation.mutateAsync({ waybarNerdFont: checked === true })
             }
           />
           Waybar Nerd Font glyphs
