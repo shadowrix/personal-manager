@@ -6,9 +6,8 @@ ARCH_BUILD_PACKAGES=(
   base-devel
   git
   rust
-  nodejs
+  nodejs-lts-krypton
   npm
-  pnpm
   gtk3
   webkit2gtk-4.1
   librsvg
