@@ -6,8 +6,6 @@ ARCH_BUILD_PACKAGES=(
   base-devel
   git
   rust
-  rustfmt
-  clippy
   nodejs
   npm
   pnpm
@@ -23,7 +21,7 @@ ARCH_BUILD_PACKAGES=(
   patchelf
   namcap
   appmenu-gtk-module
-  libappindicator-gtk3
+  libappindicator
   xdotool
   python
   jq

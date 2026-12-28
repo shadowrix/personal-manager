@@ -9,7 +9,7 @@ sudo pacman -S --needed \
   file \
   openssl \
   appmenu-gtk-module \
-  libappindicator-gtk3 \
+  libappindicator \
   librsvg \
   xdotool \
   gtk3 \
